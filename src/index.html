@@ -53,6 +53,7 @@
   <details><summary>Play with DevilutionX</summary>
   <p id="loadText"></p>
   <input type="file" id="mpq" accept=".mpq,.MPQ" hidden>
+  <label id="logOption"><input type="checkbox" id="recordLog"> Local session log <span>Alt+J to view</span></label>
   <button id="load">Choose DIABDAT.MPQ or spawn.mpq</button>
   <div id="party" hidden>
     <small>Private lobby · experimental</small>
@@ -68,5 +69,22 @@
   </div>
   </details>
 </dialog>
+<aside id="journal" aria-label="Session log" hidden>
+  <button id="hideLog" aria-label="Hide session log" title="Hide (Alt+J)">×</button>
+  <small></small>
+  <h2>Session log</h2>
+  <table>
+    <thead><tr><th>Hero</th><th>Kills</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="dropStats">
+    <div><b id="dropTotal">0</b> <span id="dropLabel">Drops</span></div>
+    <div><b id="goldTotal">0</b> Gold dropped</div>
+  </div>
+  <ol aria-label="Recent events"></ol>
+  <div id="logActions"><span id="retention"></span>
+    <button id="exportLog" title="Save JSON (Alt+Shift+J)">Save JSON</button>
+  </div>
+</aside>
 <div id="engineStatus" hidden></div>
 <script>/*APP*/</script></body></html>

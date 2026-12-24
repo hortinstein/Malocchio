@@ -33,6 +33,7 @@ try {
     page.setInputFiles('#mpq', { name: 'DIABDAT.MPQ', mimeType: 'application/octet-stream', buffer })
   await upload(Buffer.from('invalid'))
   await page.waitForFunction(() => document.querySelector('#loadText').textContent.includes('header'))
+  await page.check('#recordLog')
   await upload(Buffer.from([77, 80, 81, 26, 1, 2, 3, 4]))
   await page.waitForFunction(
     () => window.Module?.calledRun && document.querySelector('#engineStatus').hidden,
@@ -72,6 +73,34 @@ try {
   assert.equal(await page.locator('main.native-input').count(), 0)
   await page.keyboard.press('g')
   await page.waitForSelector('main', { state: 'hidden' })
+  // Exercise the optional journal without gameplay data or an HTTP export.
+  await page.evaluate(() => {
+    const send = Module.malocchioEvent
+    send({ type: 'start', multiplayer: false })
+    const kill = send({
+      type: 'kill',
+      slot: 0,
+      name: '<hero>',
+      enemy: 'Skeleton',
+      source: 'local',
+      level: 1,
+    })
+    send({ type: 'drop', kill, item: 'Gold', quality: 'normal', gold: 20 })
+    send({ type: 'end' })
+  })
+  await page.keyboard.press('Alt+j')
+  await page.waitForSelector('#journal')
+  assert.equal(await page.locator('#journal tbody td').first().textContent(), '<hero>')
+  assert.equal(await page.locator('#journal tbody td').last().textContent(), '1')
+  assert.equal(await page.locator('#goldTotal').textContent(), '20')
+  assert.equal(await page.locator('#dropTotal').textContent(), '1')
+  const save = page.waitForEvent('download')
+  await page.keyboard.press('Alt+Shift+j')
+  assert.match((await save).suggestedFilename(), /^malocchio-\d+\.json$/)
+  await page.evaluate(() => Module.malocchioEvent({ type: 'start', multiplayer: true }))
+  await page.waitForFunction(() => document.querySelector('#dropTotal').textContent === '0')
+  await page.click('#hideLog')
+  assert.ok(await page.isHidden('#journal'))
   assert.deepEqual(posts, [])
   assert.deepEqual(errors, [])
   console.log('Browser overlay toggled on and off, command returned, no uploads')

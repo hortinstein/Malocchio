@@ -1,3 +1,4 @@
+import { createJournal } from './journal.js'
 import { enterGame } from './lobby.js'
 import { target, direction, blocked, dist, sight } from './world.js'
 
@@ -98,6 +99,7 @@ export async function loadEngine(file, onFrame, camera, status) {
     locateFile: (name) => 'engine/' + name,
     malocchio: onFrame,
     malocchioCamera: camera,
+    malocchioEvent: document.querySelector('#recordLog').checked ? createJournal() : undefined,
     preRun: [
       function () {
         window.Module.FS.createDataFile('/', file.name.toLowerCase(), bytes, true, false, true)

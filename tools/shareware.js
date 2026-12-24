@@ -1,6 +1,6 @@
 // End-to-end check using the unmodified shareware data in a fresh browser profile.
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { serve } from './serve.js'
@@ -24,6 +24,7 @@ try {
   await page.goto(cathedral ? url + '/?live' : url)
   if (cathedral) {
     await page.waitForSelector('dialog.launcher #load')
+    await page.check('#recordLog')
   } else {
     await page.keyboard.press('h')
     await page.click('summary')
@@ -194,7 +195,23 @@ try {
     await page.waitForSelector('main', { state: 'hidden' })
     console.log('Opened map, clicked the blacksmith and closed his menu in first person.')
   }
-  if (cathedral) await checkCathedral(page)
+  if (cathedral) {
+    await checkCathedral(page)
+    await page.keyboard.press('Alt+j')
+    await page.waitForSelector('#journal')
+    await page.screenshot({ path: 'review/session.png' })
+    const downloaded = page.waitForEvent('download')
+    await page.click('#exportLog')
+    const report = JSON.parse(await readFile(await (await downloaded).path(), 'utf8'))
+    assert.equal(report.multiplayer, false)
+    assert.deepEqual(
+      report.events.filter((e) => e.type === 'level').map((e) => e.level),
+      [0, 1],
+    )
+    assert.equal(report.players[0].name.toLowerCase(), 'malo')
+    assert.equal(report.totals.kills, 0)
+    console.log('Session log captured town, Cathedral, hero and JSON export.')
+  }
   assert.deepEqual(errors, [])
 } finally {
   server.close()

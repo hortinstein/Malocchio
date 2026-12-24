@@ -1,3 +1,4 @@
+void ObserveSessionTick();
 bool InBrowserGame();
 // Malocchio browser adapter. Additional translation unit for DevilutionX.
 // No writes to player, world, simulation, or save data. Cursor selection is
@@ -130,6 +131,7 @@ extern "C" void __wrap__ZN10devilution25plrctrls_after_game_logicEv()
 {
 	__real__ZN10devilution25plrctrls_after_game_logicEv();
 	using namespace devilution;
+	if (gbRunGame && MyPlayer != nullptr) ObserveSessionTick();
 	if (!gbRunGame || (gbIsMultiplayer && !InBrowserGame()) || ChatFlag || MyPlayer == nullptr || InGameMenu()
 	    || PauseMode != 0 || IsLeftPanelOpen() || IsRightPanelOpen() || IsPlayerInStore() || qtextflag
 	    || SpellSelectFlag || pcurs != CURSOR_HAND || MyPlayer->hasNoLife())

@@ -7,3 +7,5 @@ dist/
 *.hsv
 *.log
 review/
+# Locally exported session reports can contain hero names.
+malocchio-*.json
