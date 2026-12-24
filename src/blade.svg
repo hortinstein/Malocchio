@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 670">
+<defs>
+  <linearGradient id="steel" x2=".2" y2="1">
+    <stop stop-color="#fff7c8"/><stop offset=".14" stop-color="#91acb0"/><stop offset=".27" stop-color="#536277"/><stop offset=".5" stop-color="#ced1bb"/><stop offset=".6" stop-color="#a98764"/><stop offset=".82" stop-color="#384050"/><stop offset="1" stop-color="#14131e"/>
+  </linearGradient>
+  <linearGradient id="iron" x2=".9" y2=".2"><stop stop-color="#171722"/><stop offset=".4" stop-color="#474150"/><stop offset=".6" stop-color="#857667"/><stop offset="1" stop-color="#181523"/></linearGradient>
+  <linearGradient id="brass" x2=".35" y2=".95"><stop stop-color="#773918"/><stop offset=".35" stop-color="#ffe090"/><stop offset=".51" stop-color="#9b5b25"/><stop offset=".65" stop-color="#42251e"/><stop offset="1" stop-color="#cc8e43"/></linearGradient>
+  <radialGradient id="ruby" cx=".38" cy=".3" r=".65"><stop stop-color="#fff1b5"/><stop offset=".22" stop-color="#ff4423"/><stop offset=".7" stop-color="#8d0e12"/><stop offset="1" stop-color="#210d16"/></radialGradient>
+  <filter id="patina"><feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3" result="grain"/><feComposite in="grain" in2="SourceGraphic" operator="in" result="mask"/><feBlend in="SourceGraphic" in2="mask" mode="multiply"/></filter>
+</defs>
+<g transform="translate(228 490) rotate(-20)" stroke-linejoin="round">
+  <g filter="url(#patina)">
+    <path fill="url(#steel)" stroke="#15131d" stroke-width="3" d="M0-490L24-412L32-135L38-119L32-84L43-61L36 3H-36L-43-61L-32-84L-38-119L-32-135L-24-412Z"/>
+    <path fill="url(#iron)" d="M0-483L16-409L23-131L28-119L22-81L32-60L28-2H0Z"/>
+    <path fill="#262530" d="M0-453L7-390L10-92L0-55L-10-92L-6-390Z"/>
+    <path fill="none" stroke="url(#brass)" stroke-width="2.8" d="M0-445L7-382L10-92L0-54L-10-92L-7-382ZM0-321V-233M-6-260L6-278M6-259L-6-281M-6-203L0-218L6-203L0-185ZM0-167V-116M-8-159L0-145L8-159M-8-126L0-139L8-126"/>
+    <path fill="#f9ecc5" d="M0-490L-24-411L-32-136L-37-119L-27-132L-19-412Z"/>
+    <path fill="#f3a74c" d="M-32-84L-43-61L-37-24L-36-59Z"/>
+    <path fill="url(#iron)" stroke="#140e17" stroke-width="6" d="M-20 16H20V220H-20Z"/>
+    <path fill="url(#brass)" stroke="#2a1414" stroke-width="5" d="M-133-64L-113-53L-92-23L-31-28L0-49L31-28L92-23L113-53L133-64L126-18L109 6L49 16L20 42H-20L-49 16L-109 6L-126-18Z"/>
+    <path fill="#372028" stroke="#eab660" stroke-width="2" d="M-119-32L-94-11L-32-19L-33 7L-98-3ZM119-32L94-11L32-19L33 7L98-3Z"/>
+    <path fill="url(#iron)" stroke="url(#brass)" stroke-width="5" d="M0-66L40-9L0 58L-40-9Z"/>
+    <path fill="url(#ruby)" stroke="#f8c76b" stroke-width="4" d="M0-40L19-9L0 26L-19-9Z"/>
+    <path fill="url(#iron)" stroke="#16111c" stroke-width="6" d="M-45 72L-30 49L11 56L28 45L65 63L70 98L56 146L70 251H-44L-35 153L-52 129Z"/>
+    <path fill="url(#steel)" stroke="#18141f" stroke-width="5" d="M-48 61L-22 50L9 60L18 89L-12 80L-49 88ZM-49 89L-15 84L21 94L18 116L-13 108L-50 115ZM-47 116L-12 112L19 121L12 145L-15 137L-42 141ZM18 59L35 44L66 64L69 100L39 106L30 81L8 72Z"/>
+    <path fill="url(#brass)" d="M-40 145L22 157L59 139L61 154L21 170L-40 160Z"/>
+  </g>
+</g></svg>

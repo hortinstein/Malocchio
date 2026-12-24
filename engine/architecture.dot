@@ -1,0 +1,33 @@
+digraph Malocchio {
+ graph [newrank=true,pad=0.35, bgcolor="#141316", nodesep=0.43, ranksep=0.6, fontname="DejaVu Sans", fontcolor="#F2D7A0", fontsize=20, labelloc=t, label="Malocchio    /    Browser architecture\n "]
+ node [shape=box, style="rounded,filled", fillcolor="#272327", color="#76614b", fontcolor="#F9EED9", fontname="DejaVu Sans", fontsize=12, margin="0.22,0.14"]
+ edge [color="#bd9c6c", arrowsize=0.72, fontcolor="#dcc5a3", fontsize=10, fontname="DejaVu Sans"]
+ subgraph cluster_game {
+  label="One browser profile"; fontcolor="#AAA19B"; fontsize=14; color="#50453e"; style=rounded; margin=20
+  input[label="Keyboard and mouse"]
+  bridge[label="Malocchio input adapter\nCheck range, visibility and target"]
+  data[label="Local MPQ\nSprites, tiles and palettes"]
+  game[label="DevilutionX in WebAssembly\nMovement, combat, inventory and saves",fillcolor="#412521",color="#CA7650"]
+  views[label="G   /   Local camera switch", fillcolor="#373027",color="#bd9c6c"]
+  camera[label="First person\nProject the world and equipment"]
+  iso[label="Isometric\nKeep the original view"]
+  hud[label="Native automap, panel and menus"]
+  input -> bridge -> game
+  data -> game
+  game -> views [label="  World and animation state"]
+  views -> camera -> hud
+  views -> iso -> hud
+  camera -> bridge [style=dashed, label="  Picked sprite", constraint=false]
+ }
+ subgraph cluster_net {
+  label="Optional multiplayer"; fontsize=14; fontcolor="#b8cccc"; color="#3f595c"; style=rounded; margin=20
+  node [color="#598c8c",fillcolor="#1c3034"]
+  net[label="Native multiplayer protocol\nBrowser transport"]
+  worker[label="Web Worker\nShared packet queues"]
+  relay[label="Private room relay\nInvite code and up to four seats"]
+  other[label="Other browser profile\nOwn MPQ, engine and camera"]
+  net -> worker -> relay -> other [dir=both,color="#91c1bf"]
+ }
+ {rank=same;game;net}
+ game -> net [dir=both,color="#91c1bf",label="  Packets  "]
+}

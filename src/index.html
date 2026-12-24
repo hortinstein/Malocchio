@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Malocchio · First person</title>
+<style>/*STYLE*/</style></head>
+<body>
+<canvas id="canvas" tabindex="-1" hidden></canvas>
+<main>
+<canvas id="scene" aria-label="Game viewport. Click to capture mouse."></canvas>
+<div class="shade"></div>
+<div id="damage"></div>
+<div id="location"><svg viewBox="0 0 52 64"><path d="M26 2L36 15L46 19L43 45L26 61L9 45L6 19L16 15Z M26 9L30 20L40 23L38 42L26 54L14 42L12 23L22 20Z"/><path fill="currentColor" d="M26 13L28 28L38 31L28 34L26 48L24 34L14 31L24 28Z"/></svg><div><small id="region"></small><strong id="name"></strong></div></div>
+<canvas id="bearing" width="720" height="104"></canvas>
+<nav>
+<button id="view" title="Switch perspective (G)" aria-label="Switch perspective"><svg viewBox="0 0 32 32"><path d="M2 16Q16-2 30 16Q16 34 2 16Z"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg></button>
+<button id="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 32 32"><path d="M3 7L12 4L21 8L29 5V25L21 28L12 24L3 27ZM12 4V24M21 8V28"/></svg></button>
+<button id="menu" title="Controls and settings (H)" aria-label="Controls and settings"><svg viewBox="0 0 32 32"><path d="M4 8H28M4 16H28M4 24H28"/></svg></button>
+</nav>
+<canvas id="chart" width="320" height="320" hidden></canvas>
+<img id="weapon" alt="" draggable="false">
+<div id="cast"></div>
+<svg id="reticle" viewBox="0 0 40 40"><path d="M20 4V12M20 28V36M4 20H12M28 20H36"/><path fill="currentColor" d="M20 17L23 20L20 23L17 20Z"/></svg>
+<div id="target"></div><div id="message" role="status"></div>
+<footer>
+<div class="stat" id="life"><div class="frame"><div class="orb"></div></div><div><small>Life</small><span></span></div></div>
+<div id="belt">
+  <button data-action="attack" title="Attack (left click or Space)"><svg viewBox="0 0 40 40"><path d="M10 28L29 5L36 3L34 10L13 31Z" fill="#b9c6ce"/><path stroke-width="3" d="M5 23L18 35M12 29L4 37M28 10L13 27"/></svg><b>LMB</b></button>
+  <button data-action="spell" title="Cast (right click or F)"><svg viewBox="0 0 40 40"><path fill="#cf4117" d="M19 37Q3 35 8 16L13 21Q20 16 16 3Q28 8 27 22L32 14Q39 34 19 37Z"/><path fill="#ffe797" d="M18 34Q12 30 20 19Q20 25 25 27Q26 35 18 34Z"/></svg><b>RMB</b></button>
+  <button data-action="red" title="Healing potion (1)"><svg viewBox="0 0 40 40"><use href="#vial" fill="#bb1927"/></svg><b>1</b><i></i></button>
+  <button data-action="blue" title="Mana potion (2)"><svg viewBox="0 0 40 40"><use href="#vial" fill="#3453c7"/></svg><b>2</b><i></i></button>
+</div>
+<div class="stat" id="mana"><div class="frame"><div class="orb"></div></div><div><small>Mana</small><span></span></div></div>
+</footer>
+<svg width="0" height="0"><defs><g id="vial"><path fill="#221c21" d="M16 7H24V15Q37 24 29 34Q20 39 11 34Q3 24 16 15Z"/><path d="M10 23Q18 19 30 23Q34 38 14 34Q8 32 10 23Z"/><path stroke-width="3" d="M13 9H27M16 5H24"/><path stroke="white" d="M15 23L13 28"/></g></defs></svg>
+</main>
+<dialog>
+  <button id="close" aria-label="Close">×</button>
+  <small id="mode">Playable study</small><h1>Malocchio</h1>
+  <p id="goal">Find the Ember Seal beyond the iron gate.</p>
+  <section>
+    <div>Move <b>W A S D</b></div><div>Look <b>Mouse / ← →</b></div>
+    <div>Attack <b>LMB / Space</b></div><div>Cast <b>RMB / F</b></div>
+    <div>Interact <b>E</b></div><div>Life / mana <b>1 / 2</b></div>
+    <div>Perspective <b>G</b></div><div>Map <b>M</b></div>
+    <div>Release mouse <b>Esc</b></div><div>Controls <b>H</b></div>
+  </section>
+  <label>Field of view <input type="range" min="45" max="95" value="68" id="fov"><output>68°</output></label>
+  <label>Look speed <input type="range" min="1" max="10" value="5" id="speed"><output>5</output></label>
+  <div class="actions"><button id="resume">Resume</button><button id="reset">Restart study</button></div>
+  <details><summary>Play with DevilutionX</summary>
+  <p id="loadText"></p>
+  <input type="file" id="mpq" accept=".mpq,.MPQ" hidden>
+  <button id="load">Choose DIABDAT.MPQ or spawn.mpq</button>
+  <div id="party" hidden>
+    <small>Private lobby · experimental</small>
+    <div id="enterRoom">
+      <div><input id="nickname" aria-label="Nickname" placeholder="Nickname" maxlength="16"><button id="createRoom">Create room</button></div>
+      <div><input id="code" aria-label="Room code" placeholder="Room code" maxlength="16"><button id="joinRoom">Join room</button></div>
+    </div>
+    <div id="inRoom" hidden>
+      <div><input id="invite" aria-label="Invite code" readonly><button id="leaveRoom">Leave room</button></div>
+      <p id="roster"></p>
+    </div>
+    <p id="roomStatus" role="status"></p>
+  </div>
+  </details>
+</dialog>
+<div id="engineStatus" hidden></div>
+<script>/*APP*/</script></body></html>

@@ -1,0 +1,28 @@
+{
+  "name": "malocchio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "npm run build && node tools/serve.js",
+    "test": "node --test test/*.test.js",
+    "screenshots": "node tools/screenshots.js",
+    "smoke": "node tools/smoke.js",
+    "engine": "bash engine/build.sh",
+    "format": "prettier --write src/*.js src/*.css tools/*.js test/*.js",
+    "shareware": "node tools/shareware.js",
+    "multiplayer": "node tools/multiplayer.js"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "5.2.6",
+    "three": "0.180.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1",
+    "prettier": "3.6.2"
+  }
+}
