@@ -69,6 +69,7 @@ try {
   await snap(host, 'lobby')
   await Promise.all(
     pages.map(async (p, i) => {
+      if (i === 0) await p.check('#recordLog')
       await p.setInputFiles('#mpq', resolve(process.argv[2]))
       await p.waitForFunction(() => window.Module?.calledRun)
       await sleep(4100)
@@ -110,6 +111,13 @@ try {
   await host.waitForSelector('main.live', { state: 'detached' })
   assert.equal(await guest.locator('main.live').count(), 1)
   await snap(host, 'host-isometric')
+  // The host opted in. The guest's telemetry callback remains absent.
+  assert.equal(await guest.evaluate(() => typeof Module.malocchioEvent), 'undefined')
+  await keys(host, 'Alt+j')
+  await host.waitForSelector('#journal')
+  const roster = await host.locator('#journal tbody tr td:first-child').allTextContents()
+  assert.deepEqual(roster.map((name) => name.toLowerCase()).sort(), ['ember', 'raven'])
+  await snap(host, 'party-log')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

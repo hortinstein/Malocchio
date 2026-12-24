@@ -73,6 +73,25 @@ The relay listens on 127.0.0.1 by default. It keeps only live room state in memo
 
 [relay.cpp](engine/relay.cpp) instantiates the engine's existing network protocol with a browser transport. A [Web Worker](src/relay-worker.js) drains two bounded shared-memory queues even when the native menu is waiting for a join response. The [server](tools/lobby.js) only forwards packets within a room. Browser camera state and MPQs stay local. The engine sends native gameplay and character data. [network_threads.hpp](engine/network_threads.hpp) selects a real worker thread and recursive locks for two networking translation units at compile time. The upstream browser thread helper would run the network handler inline and block gameplay. The engine source files remain unchanged.
 
+### Local session log
+
+Enable **Local session log** before choosing your MPQ. It starts disabled. During a game, press **Alt+J** to show or hide the panel in either view. Press **Alt+Shift+J** to download a JSON snapshot, or release the pointer with Ctrl and click **Save JSON**. Opening the panel leaves the game running.
+
+The report belongs to one browser tab. Nothing is uploaded, added to game saves or sent to the room. Each new game replaces the previous report. Download it before starting another game or reloading. Exports include in-game hero names. Review the file before sharing it.
+
+| Measurement | What the client saw |
+| --- | --- |
+| Hero kills | A player kill callback increased the engine's kill count for that monster type. Minions are excluded as victims. Slot and character name identify the hero. A new occupant starts a new row. |
+| Drops | Ground items appended while processing an observed kill. One gold pile counts as one drop. |
+| Gold dropped | The sum of those piles, regardless of who picks them up. |
+| Timeline | Game start and end, observed roster changes, local level changes, kills and their drops. The panel shows the five most recent entries. |
+
+[The observer](engine/observations.cpp) wraps game start, exit and the local and synchronized player kill functions in the pinned build. It forwards every call once. The existing game tick callback checks the roster and level even in the original view. Deaths that bypass these functions, including some scripted deaths, can be absent. Floor items already present, chests, player discards, pickups, damage and assists are outside this version.
+
+In multiplayer, `source` distinguishes a local callback from a death reported by a peer on the active level. The engine supplies the credited player. A peer report can reflect a scripted death. Different clients may see the same kill, and events on other levels can be missing. Never sum two clients' reports as a party total or use them as authoritative evidence for enforcement.
+
+The [version 1 JSON report](src/session.js) includes per-hero counts, full-session totals and up to 500 recent events. `omitted` counts discarded events. The timestamps `startedAt` and `endedAt` are Unix milliseconds. A null end time indicates a snapshot taken during play. Each event has a session-local `id` and elapsed wall-clock `ms`. Each drop's `kill` references its kill event ID, which may have aged out of the history. The item name is the base label, with quality and gold amount stored separately.
+
 ### What is verified
 
 The engine compiles and links with the adapter, with a clean upstream Git diff. Chromium initializes the WebAssembly runtime, loads the packaged assets and mounts a synthetic test file. Browser tests exercise camera toggling and command encoding with synthetic frames. A separate live test used the shareware archive in Chromium. It created a Warrior, entered Tristram, switched to first person, compared the lower panel pixel for pixel, opened and closed inventory, moved north and switched back with the character at the new tile. A separate walk entered level 1 of the Cathedral from Tristram, kept first person selected through loading, then turned and switched to the isometric view at the same tile. The town check opened the automap and clicked Griswold with both captured and free pointers. A distant click left the shop closed. A live Cathedral run used repeated direct clicks on a Fallen One, observed the kill, clicked the dropped gold and checked inventory. Object clicks, explicit spell targets and portals have command-level tests. Live object and portal coverage is incomplete. Two recorded Cathedral runs used Space for melee, showing a skeleton falling and the warrior taking damage during a second fight. The game continues to resolve hits and damage. A separate test used a short bow bought at the forge, equipped through inventory and fired at enemies in the Cathedral. Spells, other weapon classes and the retail archive remain unverified.
@@ -130,6 +149,8 @@ flowchart TD
     pick --> hud["Native automap, info box and HUD"]
     iso --> hud
     hud --> canvas["Browser canvas"]
+    dx -->|Opt-in local events| log["Session log in this tab"]
+    log -->|Manual export| file["JSON snapshot"]
     dx <-->|Native multiplayer packets| transport["Optional browser transport"]
     transport <-->|Shared queues| worker["Web Worker"]
     worker <-->|WebSocket| room["Private room relay"]
@@ -139,7 +160,7 @@ flowchart TD
 The camera samples each accepted step at the engine's animation progress. It draws the first-person world over the native viewport before the interface pass. Pressing G again bypasses that camera pass. The controls in the original view go directly to the engine.
 
 - [engine/selection.hpp](engine/selection.hpp) identifies the visible entity under a free click by its tile, type and slot. The bridge checks reach and sight, then the adapter checks the current occupant before acting. Covered pixels and empty ground cannot target an entity behind them.
-- [engine/attach.cmake](engine/attach.cmake) links the camera and controller adapter at configure time. The seven linker hooks are specific to the pinned revision. No upstream file is edited.
+- [engine/attach.cmake](engine/attach.cmake) links the camera and controller adapter at configure time. The linker hooks are specific to the pinned revision. No upstream file is edited.
 - [engine/adapter.cpp](engine/adapter.cpp) samples nearby cells and player values during active gameplay ticks. The adapter sends existing walk commands and uses the game's action, spell and belt functions. A scoped cursor selection temporarily supplies the aimed tile and restores the prior selection afterward.
 - [engine/perspective.cpp](engine/perspective.cpp) draws the camera once before the native automap when it is active, or before item labels when the map is closed. It uses the engine’s existing tile and sprite drawing functions and indexed palette. [engine/projection.hpp](engine/projection.hpp) handles tilt, near clipping and perspective-correct texture sampling for town. The rest of the native interface pass runs in its normal order. Temporary render surfaces stay in WebAssembly memory. [engine/cathedral.hpp](engine/cathedral.hpp) contains the step intersections used by the camera.
 - [src/bridge.js](src/bridge.js) decodes a frame, maps input to one tile command and mounts a local archive. The JavaScript side does not retain WebAssembly memory views between frames.
@@ -155,7 +176,7 @@ npm run screenshots
 npm run smoke
 ```
 
-The smoke test requires the optional engine build. It stops before the game's main function and sends synthetic frames across the browser interface. Set CHROME to an existing Chromium executable to use that browser instead of installing Playwright's Chromium. The screenshot script replaces the four PNG files under screenshots/. Only run it with the test room.
+The smoke test exercises the journal controls and export with sample events. The Cathedral test checks the exported hero and level history. The multiplayer test enables logging for the host only and checks both hero names. The smoke test requires the optional engine build. It stops before the game's main function and sends synthetic frames across the browser interface. Set CHROME to an existing Chromium executable to use that browser instead of installing Playwright's Chromium. The screenshot script replaces the four PNG files under screenshots/. Only run it with the test room.
 
 To check the real game loop, run the following with a local copy of the shareware archive after building the engine and browser page. This test uses a fresh, temporary Chromium profile and the default English menus. It does not touch your personal saves.
 
